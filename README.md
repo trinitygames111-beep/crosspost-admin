@@ -109,6 +109,28 @@ The app is one process with one data folder, so any always-on machine works. Pic
 Wherever it runs: set `BASE_URL` to the public HTTPS address, add the two redirect URIs for that address
 in Google Cloud and Meta, and keep it to a single process (the scheduler runs inside it).
 
+### Recipe: an always-on Mac with Tailscale Funnel
+
+1. **Run the app as a background service.** It starts at login, restarts if it stops, and keeps the Mac
+   from idle-sleeping while it runs:
+   ```bash
+   scripts/mac-service.sh install      # also: status | restart | uninstall
+   ```
+   It listens on `127.0.0.1:8000` only and logs to `data/server.log`. A laptop with its lid closed still
+   sleeps unless it is plugged in with an external display, so keep the lid open or use a desktop Mac.
+2. **Install Tailscale** (Mac App Store or tailscale.com/download) and sign in.
+3. **Publish the app over HTTPS:**
+   ```bash
+   tailscale funnel --bg 8000
+   ```
+   The first time, the command prints a link where you allow HTTPS and Funnel for your tailnet. When it's done it
+   shows the fixed address, for example `https://mymac.tail1234.ts.net`. Teammates need nothing but that link and their login.
+4. Put the address in `.env` as `BASE_URL=https://mymac.tail1234.ts.net`, run `scripts/mac-service.sh restart`, and add
+   `<BASE_URL>/oauth/youtube/callback` in Google Cloud and `<BASE_URL>/oauth/instagram/callback` in Meta.
+   From then on, open the app through that address on this Mac too: with an HTTPS `BASE_URL`, logins only stick over HTTPS.
+
+To make it private instead (only devices on your tailnet), use `tailscale serve --bg 8000` and invite teammates to the tailnet.
+
 ## Development
 
 ```bash
