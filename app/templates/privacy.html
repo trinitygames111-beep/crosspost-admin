@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Privacy{% endblock %}
+{% block content %}
+<section class="card narrow wide">
+  <h1>Privacy policy</h1>
+  <p>Crosspost Admin is a private tool that a small team uses to publish its own videos to its own YouTube channel and Instagram account. It is not offered to the public.</p>
+  <h2>What it stores</h2>
+  <ul>
+    <li>Team members' email addresses and password hashes, so they can log in.</li>
+    <li>The videos, captions and hashtags the team uploads, so they can be published and retried.</li>
+    <li>Access tokens for the connected YouTube channel and Instagram account, and public statistics for the posts it published (views, likes, comments, shares, follower counts).</li>
+  </ul>
+  <h2>How it is used</h2>
+  <p>Google and Meta data is used only to upload the team's videos and show statistics about them inside this tool. It is not sold, shared with anyone else, or used for advertising. Everything is stored on the machine that runs the tool and is not sent anywhere except to the YouTube and Instagram APIs.</p>
+  <p>Crosspost Admin's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  <h2>Removing access</h2>
+  <p>Press Disconnect on the Connections page to delete a stored token. You can also revoke access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> (Google) or in Facebook Settings → Business integrations (Meta).</p>
+  <p class="muted small">Source code: <a href="https://github.com/trinitygames111-beep/crosspost-admin">github.com/trinitygames111-beep/crosspost-admin</a></p>
+</section>
+{% endblock %}

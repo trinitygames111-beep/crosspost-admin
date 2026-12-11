@@ -39,7 +39,7 @@ async def guard(request: Request, call_next):
     path = request.url.path
     if int(request.headers.get("content-length") or 0) > config.MAX_UPLOAD_BYTES + 2**20:
         return PlainTextResponse("File too large.", 413)
-    if not path.startswith("/static") and path != "/setup" and not db.list_users():
+    if not path.startswith("/static") and path not in ("/setup", "/privacy") and not db.list_users():
         return RedirectResponse("/setup", 303)  # first run: create the admin login
     resp = await call_next(request)
     resp.headers.update({"X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
@@ -85,6 +85,11 @@ def back(url, request=None, flash=None):
 
 
 # ---------- first run, login, team ----------
+
+@app.get("/privacy")
+def privacy(request: Request):
+    return render(request, "privacy.html")  # public: Google and Meta link to it
+
 
 @app.get("/setup")
 def setup_page(request: Request):

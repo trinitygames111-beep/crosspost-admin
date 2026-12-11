@@ -106,3 +106,10 @@ def test_connections_page_asks_for_keys_until_saved():
     assert "Connect YouTube" not in page and "paste the Google OAuth client" in page
     c.post("/connections/keys", data={"csrf": csrf(c, "/connections"), "GOOGLE_CLIENT_ID": "id", "GOOGLE_CLIENT_SECRET": "s"})
     assert "Connect YouTube" in c.get("/connections").text
+
+
+def test_privacy_page_is_public():
+    assert client().get("/privacy").status_code == 200  # even before first-run setup
+    db.add_user("a@x.com", auth.hash_password("correct horse battery"))
+    r = client().get("/privacy")
+    assert r.status_code == 200 and "Privacy policy" in r.text
