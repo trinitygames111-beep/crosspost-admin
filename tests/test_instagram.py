@@ -66,3 +66,11 @@ def test_api_errors_never_leak_the_token(monkeypatch):
         assert "Invalid parameter" in str(e) and "SECRET-TOKEN" not in str(e)
     else:
         raise AssertionError("expected failure")
+
+
+def test_login_uses_config_id_when_saved():
+    db.kv_set("META_APP_ID", "app")
+    assert "scope=" in instagram.authorize_url("s") and "config_id" not in instagram.authorize_url("s")
+    db.kv_set("META_CONFIG_ID", "cfg1")
+    url = instagram.authorize_url("s")
+    assert "config_id=cfg1" in url and "scope=" not in url

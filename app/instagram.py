@@ -52,9 +52,11 @@ def redirect_uri():
 
 
 def authorize_url(state):
+    # Facebook Login for Business prefers a configuration ID; plain scopes still work without one.
+    perms = {"config_id": cfg} if (cfg := config.get("META_CONFIG_ID")) else {"scope": SCOPES}
     return f"https://www.facebook.com/{config.IG_API_VERSION}/dialog/oauth?" + urlencode({
         "client_id": config.get("META_APP_ID"), "redirect_uri": redirect_uri(), "state": state,
-        "scope": SCOPES, "response_type": "code"})
+        "response_type": "code", **perms})
 
 
 def exchange_code(code):

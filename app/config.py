@@ -10,7 +10,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "data"))
 IG_API_VERSION = os.environ.get("IG_API_VERSION", "v27.0")
 
 # App keys a person can paste on the Connections page (or set in the environment).
-APP_KEYS = ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "META_APP_ID", "META_APP_SECRET")
+APP_KEYS = ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "META_APP_ID", "META_APP_SECRET", "META_CONFIG_ID")
 
 
 def get(name):

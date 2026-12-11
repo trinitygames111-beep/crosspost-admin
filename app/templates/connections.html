@@ -45,7 +45,7 @@
   <p class="muted">Leave a field blank to keep what is saved. Saved values are never shown again.</p>
   <form method="post" action="/connections/keys" class="grid2 keys">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    {% for k, label in [("GOOGLE_CLIENT_ID","Google client ID"),("GOOGLE_CLIENT_SECRET","Google client secret"),("META_APP_ID","Meta app ID"),("META_APP_SECRET","Meta app secret")] %}
+    {% for k, label in [("GOOGLE_CLIENT_ID","Google client ID"),("GOOGLE_CLIENT_SECRET","Google client secret"),("META_APP_ID","Meta app ID"),("META_APP_SECRET","Meta app secret"),("META_CONFIG_ID","Meta login configuration ID (optional)")] %}
     <label>{{ label }} {% if saved[k] %}<span class="ok small">saved</span>{% endif %}
       <input name="{{ k }}" type="password" autocomplete="off" placeholder="{{ '••••••• (saved)' if saved[k] else '' }}">
     </label>
