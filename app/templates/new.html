@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}New post{% endblock %}
+{% block content %}
+<h1>New post</h1>
+<section class="card narrow wide">
+<form method="post" action="/posts" enctype="multipart/form-data" class="stack" id="post-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="tz_offset" id="tz_offset" value="0">
+  <label>Video (.mp4 or .mov, vertical, up to 3 min for Shorts)
+    <input type="file" name="video_file" accept="video/mp4,video/quicktime,.mp4,.mov" required>
+  </label>
+  <label>Caption <span class="muted small">(first line becomes the YouTube title)</span>
+    <textarea name="caption" rows="4" maxlength="2200" required></textarea>
+  </label>
+  <label>Hashtags <span class="muted small">(space or comma separated; #Shorts is added for YouTube)</span>
+    <input name="hashtags" placeholder="#gaming #ar">
+  </label>
+  <fieldset>
+    <legend>Post to</legend>
+    <label class="check"><input type="checkbox" name="platforms" value="youtube" checked> YouTube Short {% if not status.youtube.connected %}<span class="warn small">not connected</span>{% endif %}</label>
+    <label class="check"><input type="checkbox" name="platforms" value="instagram" checked> Instagram Reel {% if not status.instagram.connected %}<span class="warn small">not connected</span>{% endif %}</label>
+  </fieldset>
+  <label>YouTube visibility
+    <select name="yt_privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select>
+  </label>
+  <label>Publish at <span class="muted small">(leave empty to publish now; your local time)</span>
+    <input type="datetime-local" name="schedule">
+  </label>
+  <button id="submit">Upload</button>
+</form>
+</section>
+<script>
+  document.getElementById("tz_offset").value = new Date().getTimezoneOffset();
+  document.getElementById("post-form").addEventListener("submit", () => {
+    const b = document.getElementById("submit"); b.disabled = true; b.textContent = "Uploading…";
+  });
+</script>
+{% endblock %}

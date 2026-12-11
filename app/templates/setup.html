@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}First run{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Welcome</h1>
+  <p class="muted">First run on this machine. Create the admin login; you can add teammates later.</p>
+  <form method="post" action="/setup" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Email <input type="email" name="email" required autocomplete="username"></label>
+    <label>Password (12+ characters) <input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+    <button>Create admin</button>
+  </form>
+</section>
+{% endblock %}

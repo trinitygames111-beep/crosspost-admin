@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Connections{% endblock %}
+{% block content %}
+<h1>Connections</h1>
+<p class="muted">Done once per machine. Keys and account logins are saved in this app's private <code>data/</code> folder, never in git and never in the browser.</p>
+
+<div class="grid2">
+  <section class="card">
+    <h2><span class="dot yt"></span> YouTube</h2>
+    {% if status.youtube.connected %}
+      <p class="ok">Connected.</p>
+      <form method="post" action="/oauth/youtube/disconnect"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Disconnect</button></form>
+    {% elif status.youtube.has_keys %}
+      <p>Keys saved. Log in with the Google account that owns the channel.</p>
+      <a class="button" href="/oauth/youtube/start">Connect YouTube</a>
+    {% else %}
+      <p class="warn">Step 1: paste the Google OAuth client below.</p>
+    {% endif %}
+    <details><summary>Where do the keys come from?</summary>
+      <p>Google Cloud console → enable <b>YouTube Data API v3</b> → OAuth consent screen (add your Google account as a test user) → Credentials → OAuth client ID, type <b>Web application</b>, authorised redirect URI:<br><code>{{ base_url }}/oauth/youtube/callback</code></p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="dot ig"></span> Instagram</h2>
+    {% if status.instagram.connected %}
+      <p class="ok">Connected{% if status.instagram.username %} as @{{ status.instagram.username }}{% endif %}.</p>
+      {% if status.instagram.days_left is not none and status.instagram.days_left < 10 %}
+        <p class="warn">Login expires in {{ status.instagram.days_left }} days. <a href="/oauth/instagram/start">Reconnect</a> to renew.</p>
+      {% endif %}
+      <form method="post" action="/oauth/instagram/disconnect"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Disconnect</button></form>
+    {% elif status.instagram.has_keys %}
+      <p>Keys saved. Log in with the Facebook account that manages the Page linked to your Instagram professional account.</p>
+      <a class="button" href="/oauth/instagram/start">Connect Instagram</a>
+    {% else %}
+      <p class="warn">Step 1: paste the Meta app ID and secret below.</p>
+    {% endif %}
+    <details><summary>Where do the keys come from?</summary>
+      <p>developers.facebook.com → create an app (type Business) → add <b>Instagram</b> (API setup with Facebook login) and <b>Facebook Login for Business</b> → valid OAuth redirect URI:<br><code>{{ base_url }}/oauth/instagram/callback</code><br>Your Instagram must be a Business or Creator account linked to a Facebook Page.</p>
+    </details>
+  </section>
+</div>
+
+<section class="card">
+  <h2>App keys</h2>
+  <p class="muted">Leave a field blank to keep what is saved. Saved values are never shown again.</p>
+  <form method="post" action="/connections/keys" class="grid2 keys">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for k, label in [("GOOGLE_CLIENT_ID","Google client ID"),("GOOGLE_CLIENT_SECRET","Google client secret"),("META_APP_ID","Meta app ID"),("META_APP_SECRET","Meta app secret")] %}
+    <label>{{ label }} {% if saved[k] %}<span class="ok small">saved</span>{% endif %}
+      <input name="{{ k }}" type="password" autocomplete="off" placeholder="{{ '••••••• (saved)' if saved[k] else '' }}">
+    </label>
+    {% endfor %}
+    <div><button>Save keys</button></div>
+  </form>
+</section>
+{% endblock %}

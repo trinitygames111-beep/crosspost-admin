@@ -1,0 +1,16 @@
+# pip install -r requirements-dev.txt && pre-commit install
+repos:
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+        exclude: ^tests/
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: refuse .env and data files
+        entry: "Never commit .env, tokens or the data folder"
+        language: fail
+        files: (^|/)(\.env(\..*)?|client_secret.*\.json|token.*\.json)$|^data/
+        exclude: ^\.env\.example$

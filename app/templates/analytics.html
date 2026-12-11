@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="row"><h1>Analytics</h1>
+  <form method="post" action="/analytics/refresh"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Refresh now</button></form>
+</div>
+<p class="muted small">Stats refresh every hour. Follower growth is over the last 30 days of snapshots.</p>
+<div class="grid2">
+  {% for name, s in platforms.items() %}
+  <section class="card">
+    <h2><span class="dot {{ 'yt' if name == 'youtube' else 'ig' }}"></span> {{ 'YouTube' if name == 'youtube' else 'Instagram' }}</h2>
+    <div class="stats">
+      <div><b>{{ s.views|num }}</b><span>Views</span></div>
+      <div><b>{{ s.engagement|pct }}</b><span>Engagement</span></div>
+      <div><b>{{ s.followers|num }}</b><span>{{ 'Subscribers' if name == 'youtube' else 'Followers' }}
+        {% if s.followers_change %}<em class="{{ 'ok' if s.followers_change > 0 else 'err' }}">{{ '%+d'|format(s.followers_change) }}</em>{% endif %}</span></div>
+      <div><b>{{ s.published }}</b><span>Published{% if s.failed %} · <em class="err">{{ s.failed }} failed</em>{% endif %}</span></div>
+    </div>
+    <p class="muted small">Likes {{ s.likes|num }} · Comments {{ s.comments|num }}{% if name == 'instagram' %} · Shares {{ s.shares|num }}{% endif %}</p>
+  </section>
+  {% endfor %}
+</div>
+<section class="card">
+<h2>Per post</h2>
+<table>
+  <thead><tr><th>#</th><th>Caption</th><th>Status</th><th class="right">YT views</th><th class="right">YT eng.</th><th class="right">IG views</th><th class="right">IG eng.</th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td class="caption">{{ p.caption|truncate(60) }}</td>
+    <td>{% for pl, t in p.targets.items() %}<span class="badge {{ t.status }}" title="{{ pl }}">{{ 'YT' if pl == 'youtube' else 'IG' }} {{ t.status }}</span> {% endfor %}</td>
+    {% for pl in ['youtube', 'instagram'] %}{% set s = p.stats[pl] %}
+    <td class="right">{{ (s.views if s else none)|num }}</td><td class="right">{{ (s.engagement if s else none)|pct }}</td>
+    {% endfor %}
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Nothing published yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endblock %}

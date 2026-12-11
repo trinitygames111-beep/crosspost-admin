@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Posts{% endblock %}
+{% block content %}
+<div class="row"><h1>Posts</h1><a class="button" href="/new">+ New post</a></div>
+{% if not (status.youtube.connected and status.instagram.connected) %}
+<p class="warn">{% if not status.youtube.connected %}YouTube{% endif %}{% if not status.youtube.connected and not status.instagram.connected %} and {% endif %}{% if not status.instagram.connected %}Instagram{% endif %} not connected yet. <a href="/connections">Open Connections</a>.</p>
+{% endif %}
+{% if not posts %}
+<section class="card"><p class="muted">No posts yet. Upload a vertical video to send it to YouTube Shorts and Instagram Reels at once.</p></section>
+{% else %}
+<section class="card">
+<table>
+  <thead><tr><th>#</th><th>Caption</th><th>When</th><th>YouTube</th><th>Instagram</th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td class="caption">{{ p.caption }}<div class="muted small">{{ p.hashtags }} · by {{ p.created_by }}</div></td>
+    <td><time data-ts="{{ p.scheduled_at }}"></time></td>
+    {% for pl in ['youtube', 'instagram'] %}
+    <td>
+      {% set t = p.targets.get(pl) %}
+      {% if not t %}<span class="muted">—</span>
+      {% else %}
+        <span class="badge {{ t.status }}">{{ t.status }}</span>
+        {% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noopener">open ↗</a>{% endif %}
+        {% if t.error %}<div class="err small">{{ t.error }}</div>{% endif %}
+        {% if t.status in ['failed', 'cancelled'] or t.status == 'scheduled' %}
+        <form method="post" action="/posts/{{ p.id }}/{{ pl }}/{{ 'cancel' if t.status == 'scheduled' else 'retry' }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="link">{{ 'Cancel' if t.status == 'scheduled' else 'Retry' }}</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endif %}
+<script>
+  // Keep statuses fresh while something is in flight.
+  if (document.querySelector(".badge.uploading, .badge.scheduled")) setTimeout(() => location.reload(), 15000);
+</script>
+{% endblock %}

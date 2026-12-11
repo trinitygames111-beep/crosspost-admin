@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Team{% endblock %}
+{% block content %}
+<h1>Team</h1>
+<section class="card">
+  <table>
+    <thead><tr><th>Login</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><td>{{ u }}</td><td class="right">
+        {% if u != user %}
+        <form method="post" action="/team/delete" onsubmit="return confirm('Remove this login?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="email" value="{{ u }}">
+          <button class="link danger">Remove</button>
+        </form>{% else %}<span class="muted">you</span>{% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card narrow">
+  <h2>Add a teammate or reset a password</h2>
+  <form method="post" action="/team" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Email <input type="email" name="email" required></label>
+    <label>Password (12+ characters) <input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+    <button>Save login</button>
+  </form>
+</section>
+{% endblock %}
