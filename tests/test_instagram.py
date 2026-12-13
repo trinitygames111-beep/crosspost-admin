@@ -58,12 +58,14 @@ def test_publish_error_status_raises(monkeypatch, tmp_path):
 def test_api_errors_never_leak_the_token(monkeypatch):
     db.kv_set("IG_ACCESS_TOKEN", "SECRET-TOKEN")
     db.kv_set("IG_USER_ID", "1")
-    handler = lambda req: httpx.Response(400, json={"error": {"message": "Invalid parameter"}})
+    handler = lambda req: httpx.Response(400, json={"error": {
+        "message": "API access blocked.", "code": 200, "error_subcode": 5258005, "fbtrace_id": "Tr4ce"}})
     monkeypatch.setattr(instagram, "http", lambda: httpx.Client(transport=httpx.MockTransport(handler)))
     try:
         instagram.fetch_stats([])
     except RuntimeError as e:
-        assert "Invalid parameter" in str(e) and "SECRET-TOKEN" not in str(e)
+        assert "API access blocked. (code 200/5258005, trace Tr4ce)" in str(e) and "App Dashboard" in str(e)
+        assert "SECRET-TOKEN" not in str(e)
     else:
         raise AssertionError("expected failure")
 

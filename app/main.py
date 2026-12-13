@@ -300,7 +300,7 @@ def post_action(request: Request, post_id: int, platform: str, action: str, csrf
     check_csrf(request, csrf)
     new = {"retry": "scheduled", "cancel": "cancelled"}.get(action) or _404()
     try:
-        worker.move(post_id, platform, new)
+        worker.move(post_id, platform, new, **({"error": None} if action == "retry" else {}))
     except (ValueError, KeyError):
         return back("/", request, "That post has already moved on; refresh to see its state.")
     return back("/", request, f"Post #{post_id} {platform}: {action} done.")

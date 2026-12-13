@@ -113,3 +113,13 @@ def test_privacy_page_is_public():
     db.add_user("a@x.com", auth.hash_password("correct horse battery"))
     r = client().get("/privacy")
     assert r.status_code == 200 and "Privacy policy" in r.text
+
+
+def test_retry_clears_the_old_error():
+    c = client()
+    login(c)
+    pid = db.create_post("a@x.com", 0, "Cap", "", "/x.mp4", ["instagram"], "public")
+    db.update_target(pid, "instagram", status="failed", error="HTTP 400: boom")
+    c.post(f"/posts/{pid}/instagram/retry", data={"csrf": csrf(c, "/")})
+    t = db.get_target(pid, "instagram")
+    assert (t["status"], t["error"]) == ("scheduled", None)

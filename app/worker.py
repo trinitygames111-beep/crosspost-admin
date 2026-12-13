@@ -55,8 +55,8 @@ def refresh_stats():
             continue
         try:
             stats, followers = mod.fetch_stats(list(by_platform.get(platform, {})))
-        except Exception:
-            log.exception("stats %s failed", platform)
+        except Exception as e:
+            log.warning("stats %s failed: %s", platform, e)
             continue
         for remote_id, (views, likes, comments, shares) in stats.items():
             db.add_post_stats(by_platform[platform][remote_id], platform, views, likes, comments, shares)
